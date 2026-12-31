@@ -121,9 +121,95 @@
   const menuOverlay = document.getElementById("menu-overlay");
   const pauseOverlay = document.getElementById("pause-overlay");
   const endOverlay = document.getElementById("end-overlay");
+  const boardOverlay = document.getElementById("board-overlay");
   const endTitleEl = document.getElementById("end-title");
   const endStatsEl = document.getElementById("end-stats");
   const dangerOverlay = document.getElementById("danger-overlay");
+  const playerNameInput = document.getElementById("player-name");
+  const apiBadgeEl = document.getElementById("api-badge");
+  const lbListEl = document.getElementById("lb-list");
+  const qListEl = document.getElementById("q-list");
+
+  // --- Kết nối Backend FastAPI Python (Queue FIFO & Bảng xếp hạng) ---
+  // Tự động chạy khi mở qua server Python (localhost:8000 / *.onrender.com).
+  // Khi mở trên GitHub Pages tĩnh không có backend thì tự bỏ qua êm ái, không lỗi game.
+  let apiAvailable = false;
+  function getPlayerName() {
+    const raw = (playerNameInput?.value || "").trim();
+    return raw ? raw.slice(0, 24) : "Ẩn danh";
+  }
+  async function apiFetch(path, options = {}) {
+    try {
+      const res = await fetch(path, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    }
+  }
+  function pushServerEvent(eventType, message) {
+    if (!apiAvailable) return;
+    apiFetch("/api/events", {
+      method: "POST",
+      body: JSON.stringify({ player: getPlayerName(), event_type: eventType, message }),
+    });
+  }
+  function submitServerScore(victory) {
+    if (!apiAvailable) return;
+    apiFetch("/api/scores", {
+      method: "POST",
+      body: JSON.stringify({
+        player: getPlayerName(),
+        victory,
+        elapsed_sec: elapsed,
+        fuses,
+      }),
+    });
+  }
+  async function checkApi() {
+    const h = await apiFetch("/api/health");
+    apiAvailable = Boolean(h && h.status === "ok");
+    if (apiBadgeEl) {
+      apiBadgeEl.textContent = apiAvailable
+        ? `FastAPI Online • Queue: ${h.event_queue_size}`
+        : "Chế độ tĩnh (không có Backend)";
+      apiBadgeEl.classList.toggle("online", apiAvailable);
+      apiBadgeEl.classList.toggle("offline", !apiAvailable);
+    }
+  }
+  async function refreshBoard() {
+    await checkApi();
+    if (!lbListEl || !qListEl) return;
+    if (!apiAvailable) {
+      lbListEl.innerHTML = `<div class="tag-dim">Chạy qua server Python (Render hoặc <b>uvicorn server:app</b>) để xem bảng xếp hạng lưu trên server.</div>`;
+      qListEl.innerHTML = `<div class="tag-dim">Hàng đợi <b>Queue (FIFO)</b> ở <code>src/queue_ds.py</code> chỉ hoạt động khi có backend FastAPI.</div>`;
+      return;
+    }
+    const [lb, q] = await Promise.all([apiFetch("/api/leaderboard"), apiFetch("/api/queue")]);
+    if (lb && lb.top && lb.top.length) {
+      lbListEl.innerHTML = lb.top.map((r, i) => {
+        const cls = r.victory ? "tag-win" : "tag-lose";
+        const st = r.victory ? `THOÁT (${r.elapsed_sec}s)` : `${r.fuses}/5 cầu chì`;
+        const safeName = String(r.player).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+        return `<div class="list-row"><span><b>#${i + 1}</b> ${safeName}</span><span class="${cls}">${st}</span></div>`;
+      }).join("");
+    } else {
+      lbListEl.innerHTML = `<div class="tag-dim">Chưa có lượt chơi nào. Hãy là người đầu tiên!</div>`;
+    }
+    if (q && q.items && q.items.length) {
+      qListEl.innerHTML = q.items.map((ev, i) => {
+        const role = i === 0 ? "HEAD" : (i === q.items.length - 1 ? "TAIL" : `#${i + 1}`);
+        const safeMsg = String(ev.message || ev.event_type).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+        return `<div class="list-row"><span><b class="tag-dim">[${role}]</b> ${safeMsg}</span><span class="tag-dim">${ev.time}</span></div>`;
+      }).join("");
+    } else {
+      qListEl.innerHTML = `<div class="tag-dim">Hàng đợi đang rỗng (<code>is_empty() = True</code>).</div>`;
+    }
+  }
+  checkApi();
 
   // --- RNG cố định để texture đồng nhất ---
   function mulberry32(seed) {
@@ -722,6 +808,7 @@
       audio.unlock();
       audio.muteDrone(false);
       showNotice("Thu thập đủ 5 cầu chì để mở cửa thoát hiểm!", 4.2);
+      pushServerEvent("START", `${getPlayerName()} bước vào Hành Lang Số 4`);
       requestPointerLockSafe();
     }
   }
@@ -783,8 +870,10 @@
             exitUnlocked = true;
             audio.doorUnlock();
             showNotice("CỬA THOÁT HIỂM ĐÃ MỞ! CHẠY VỀ PHÍA BẮC!", 4.5);
+            pushServerEvent("UNLOCK", `${getPlayerName()} đã mở khóa Cửa Thoát Hiểm!`);
           } else {
             showNotice(`Đã nhặt cầu chì (${fuses}/${TOTAL_FUSES}). Nó đã nghe thấy bạn...`, 3.0);
+            pushServerEvent("FUSE", `${getPlayerName()} nhặt cầu chì (${fuses}/${TOTAL_FUSES})`);
           }
         } else {
           battery = Math.min(BATTERY_MAX, battery + BATTERY_PICKUP);
@@ -801,6 +890,7 @@
         exitPointerLockSafe();
         audio.muteDrone(true);
         audio.victory();
+        submitServerScore(true);
         updateOverlays();
       } else {
         showNotice(`Cửa đã khóa! Cần thêm ${TOTAL_FUSES - fuses} cầu chì nữa.`, 2.6);
@@ -820,6 +910,22 @@
 
   // --- Sự kiện ---
   document.getElementById("btn-start").addEventListener("click", () => resetGame(false));
+  document.getElementById("btn-board").addEventListener("click", () => {
+    boardOverlay.classList.add("visible");
+    refreshBoard();
+  });
+  document.getElementById("btn-board-end").addEventListener("click", () => {
+    boardOverlay.classList.add("visible");
+    refreshBoard();
+  });
+  document.getElementById("btn-close-board").addEventListener("click", () => {
+    boardOverlay.classList.remove("visible");
+  });
+  document.getElementById("btn-refresh-board").addEventListener("click", () => refreshBoard());
+  document.getElementById("btn-dequeue").addEventListener("click", async () => {
+    await apiFetch("/api/queue/oldest", { method: "DELETE" });
+    refreshBoard();
+  });
   document.getElementById("btn-resume").addEventListener("click", () => {
     state = "PLAYING";
     updateOverlays();
@@ -850,6 +956,11 @@
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(code)) e.preventDefault();
 
     if (state === "MENU" && (code === "Enter" || code === "Space")) {
+      if (document.activeElement === playerNameInput) {
+        if (code === "Space") return;
+        playerNameInput.blur();
+      }
+      if (boardOverlay.classList.contains("visible")) return;
       resetGame(false);
       return;
     }
@@ -998,6 +1109,7 @@
       if (entity.state !== "CHASE") {
         audio.alert();
         showNotice("NÓ ĐÃ THẤY BẠN! CHẠY HOẶC TRỐN NGAY!", 1.8);
+        pushServerEvent("SPOTTED", `${getPlayerName()} bị Thực Thể phát hiện!`);
       }
       entity.state = "CHASE";
       entity.tx = px; entity.ty = py;
@@ -1071,6 +1183,7 @@
       jumpscareTimer = 1.15;
       audio.muteDrone(true);
       audio.jumpscare();
+      submitServerScore(false);
       return;
     }
 
