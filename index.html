@@ -17,7 +17,13 @@
     <div id="menu-overlay" class="overlay visible">
       <div class="title-glitch" data-text="HÀNH LANG SỐ 4">HÀNH LANG SỐ 4</div>
       <p class="subtitle">Thu thập 5 cầu chì. Mở cửa thoát hiểm. Đừng để nó thấy bạn.</p>
-      <button id="btn-start" class="btn-start">BẮT ĐẦU CHƠI</button>
+      <div class="menu-form">
+        <input id="player-name" type="text" maxlength="24" placeholder="Nhập tên của bạn (tùy chọn)..." />
+      </div>
+      <div class="btn-row">
+        <button id="btn-start" class="btn-start">BẮT ĐẦU CHƠI</button>
+        <button id="btn-board" class="btn-secondary">BXH &amp; HÀNG ĐỢI</button>
+      </div>
       <div class="controls-list">
         <div><span>WASD</span> Di chuyển &nbsp;•&nbsp; <span>Chuột / ← →</span> Xoay góc nhìn</div>
         <div><span>Shift</span> Chạy (gây tiếng ồn) &nbsp;•&nbsp; <span>C</span> Cúi người đi khẽ</div>
@@ -39,7 +45,37 @@
     <div id="end-overlay" class="overlay">
       <div id="end-title" class="end-title">NÓ ĐÃ BẮT ĐƯỢC BẠN</div>
       <p id="end-stats" class="subtitle"></p>
-      <button id="btn-restart" class="btn-start">CHƠI LẠI</button>
+      <div class="btn-row">
+        <button id="btn-restart" class="btn-start">CHƠI LẠI</button>
+        <button id="btn-board-end" class="btn-secondary">BXH &amp; HÀNG ĐỢI</button>
+      </div>
+    </div>
+
+    <!-- Modal Bảng Xếp Hạng & Hàng Đợi FIFO (FastAPI Python) -->
+    <div id="board-overlay" class="overlay">
+      <div class="board-card">
+        <div class="board-header">
+          <span class="board-title">BẢNG XẾP HẠNG &amp; HÀNG ĐỢI SỰ KIỆN</span>
+          <span id="api-badge" class="api-badge offline">Đang kiểm tra API...</span>
+        </div>
+        <div class="board-grid">
+          <section class="board-col">
+            <h3>TOP 10 NGƯỜI CHƠI</h3>
+            <div id="lb-list" class="list-box"></div>
+          </section>
+          <section class="board-col">
+            <div class="col-head">
+              <h3>HÀNG ĐỢI FIFO (PYTHON)</h3>
+              <button id="btn-dequeue" class="btn-tiny">Dequeue</button>
+            </div>
+            <div id="q-list" class="list-box"></div>
+          </section>
+        </div>
+        <div class="btn-row" style="margin-top:16px;justify-content:center;">
+          <button id="btn-refresh-board" class="btn-secondary">LÀM MỚI</button>
+          <button id="btn-close-board" class="btn-secondary danger">ĐÓNG</button>
+        </div>
+      </div>
     </div>
   </div>
 
