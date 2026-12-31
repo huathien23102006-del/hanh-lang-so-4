@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HÀNH LANG SỐ 4</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="screen" width="1280" height="720"></canvas>
+    <div id="scanlines"></div>
+    <div id="vignette"></div>
+    <div id="danger-overlay"></div>
+
+    <!-- Màn hình chính -->
+    <div id="menu-overlay" class="overlay visible">
+      <div class="title-glitch" data-text="HÀNH LANG SỐ 4">HÀNH LANG SỐ 4</div>
+      <p class="subtitle">Thu thập 5 cầu chì. Mở cửa thoát hiểm. Đừng để nó thấy bạn.</p>
+      <button id="btn-start" class="btn-start">BẮT ĐẦU CHƠI</button>
+      <div class="controls-list">
+        <div><span>WASD</span> Di chuyển &nbsp;•&nbsp; <span>Chuột / ← →</span> Xoay góc nhìn</div>
+        <div><span>Shift</span> Chạy (gây tiếng ồn) &nbsp;•&nbsp; <span>C</span> Cúi người đi khẽ</div>
+        <div><span>F</span> Bật / Tắt đèn pin &nbsp;•&nbsp; <span>E</span> Nhặt đồ / Trốn vào tủ sắt &nbsp;•&nbsp; <span>M</span> Bản đồ</div>
+      </div>
+    </div>
+
+    <!-- Tạm dừng -->
+    <div id="pause-overlay" class="overlay">
+      <div class="end-title">TẠM DỪNG</div>
+      <p class="subtitle">Nhấn <b>ESC</b> hoặc bấm nút bên dưới để tiếp tục</p>
+      <div class="btn-row">
+        <button id="btn-resume" class="btn-secondary">TIẾP TỤC</button>
+        <button id="btn-restart-pause" class="btn-secondary danger">CHƠI LẠI</button>
+      </div>
+    </div>
+
+    <!-- Kết thúc / Chiến thắng -->
+    <div id="end-overlay" class="overlay">
+      <div id="end-title" class="end-title">NÓ ĐÃ BẮT ĐƯỢC BẠN</div>
+      <p id="end-stats" class="subtitle"></p>
+      <button id="btn-restart" class="btn-start">CHƠI LẠI</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
