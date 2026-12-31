@@ -189,3 +189,131 @@ html, body {
   padding: 1px 6px;
   border-radius: 3px;
 }
+
+.menu-form {
+  margin-bottom: 18px;
+}
+
+#player-name {
+  width: min(320px, 78vw);
+  padding: 10px 14px;
+  background: rgba(12, 12, 14, 0.9);
+  border: 1px solid #6b6e68;
+  color: #f0ece2;
+  font-size: 15px;
+  text-align: center;
+  outline: none;
+}
+
+#player-name:focus {
+  border-color: #da2a2a;
+}
+
+.board-card {
+  width: min(920px, 92vw);
+  max-height: 82vh;
+  background: rgba(10, 10, 12, 0.95);
+  border: 1px solid #552224;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+  padding: 20px 24px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.board-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #2b2d30;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.board-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #e8e4da;
+}
+
+.api-badge {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-weight: 700;
+}
+
+.api-badge.online {
+  background: rgba(68, 220, 118, 0.16);
+  color: #44dc76;
+  border: 1px solid #44dc76;
+}
+
+.api-badge.offline {
+  background: rgba(232, 178, 64, 0.14);
+  color: #e8b240;
+  border: 1px solid #e8b240;
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .board-grid { grid-template-columns: 1fr; }
+}
+
+.board-col h3 {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #b8b4aa;
+  margin-bottom: 8px;
+}
+
+.col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.col-head h3 { margin-bottom: 0; }
+
+.btn-tiny {
+  background: rgba(120, 16, 20, 0.65);
+  border: 1px solid #b53434;
+  color: #f4eee4;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+
+.btn-tiny:hover { background: #a32024; }
+
+.list-box {
+  height: 220px;
+  overflow-y: auto;
+  background: rgba(18, 18, 20, 0.9);
+  border: 1px solid #2b2d30;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.list-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px dashed #25272a;
+  padding: 4px 0;
+}
+
+.list-row:last-child { border-bottom: none; }
+.tag-win { color: #44dc76; font-weight: 700; }
+.tag-lose { color: #da4a4a; }
+.tag-dim { color: #8a8c87; font-size: 12px; }
